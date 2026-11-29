@@ -64,3 +64,34 @@ GitHub Releases are the initial transport. This design does not assume a custom 
 3. Test missing manifest, malformed manifest, digest mismatch, unsupported architecture and unsupported schema version.
 4. Render BDFS assets as download-only and clearly distinguish them from installed applications.
 5. Only consider BDFS client handoff after the client API and platform support evidence are established.
+
+
+## KDE Discover integration boundary
+
+KDE Discover is a frontend that loads provider-specific backend plugins. GitHub-Store must not pretend that GitHub Releases alone provide a complete package-manager transaction API.
+
+A future Discover integration should begin as a **read-only release-catalog adapter**:
+
+1. Resolve an application/release identity from a supported, versioned GitHub-Store catalog contract.
+2. Return only metadata backed by a pinned GitHub repository/release/tag and exact asset identity.
+3. Include target OS, architecture, ABI, installer format, byte size, SHA-256, signature/attestation state, license and source provenance.
+4. Mark unsupported, unverified, or download-only artifacts explicitly; do not expose them as installable resources.
+5. Delegate installation to the existing platform installer or native package manager only when that exact target/format handoff is already supported and verified.
+
+The initial adapter must not install or update packages itself, invoke release-provided scripts, or request elevated privileges. A Discover plugin must not bypass GitHub-Store's existing installer validation.
+
+### Backend separation
+
+- **PackageKit:** remains the target distribution's package transaction provider. GitHub-Store may link to a native package source only when a separately configured and verified repository exists; a GitHub Release asset is not automatically a PackageKit repository.
+- **fwupd:** firmware payloads and device updates are not application installers. No firmware resource or transaction is exposed by GitHub-Store without a dedicated signed-metadata/device-compatibility contract and separate authorization.
+- **systemd-sysupdate:** OS/system-image updates are not ordinary app releases. Do not expose them as application package installs.
+- **ReviewsBackend:** review/rating data only; no installation authority.
+- **DummyBackend:** test-only and never a production provider.
+
+### Initial scope and gates
+
+- Read-only fixture-backed catalog discovery and metadata validation only.
+- No custom API, webhook endpoint, entitlement system, or transaction service is assumed to exist.
+- No .dwarfs, Btrfs snapshot, rootfs, workspace image, firmware payload or OS update payload is promoted to an application installer.
+- Before a real Discover plugin is implemented, define and test the catalog API/authentication model, AppStream identity mapping, pagination/freshness, error semantics, signature and digest verification, compatibility filtering, and native installer handoff.
+- Keep the existing Android APK and desktop EXE/MSI/DMG/PKG/AppImage/DEB/RPM behavior unchanged.
