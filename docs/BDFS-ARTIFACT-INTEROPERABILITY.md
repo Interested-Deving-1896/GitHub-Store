@@ -95,3 +95,24 @@ The initial adapter must not install or update packages itself, invoke release-p
 - No .dwarfs, Btrfs snapshot, rootfs, workspace image, firmware payload or OS update payload is promoted to an application installer.
 - Before a real Discover plugin is implemented, define and test the catalog API/authentication model, AppStream identity mapping, pagination/freshness, error semantics, signature and digest verification, compatibility filtering, and native installer handoff.
 - Keep the existing Android APK and desktop EXE/MSI/DMG/PKG/AppImage/DEB/RPM behavior unchanged.
+
+
+## FSA Dashboard and KDE Union capability adapter
+
+GitHub-Store's existing application logic can be exposed to FSA through a typed, read-only adapter. The adapter should describe existing behavior rather than reimplement it inside FSA or KDE Union.
+
+Candidate read capabilities:
+- repository/release search and discovery;
+- release/tag/version and asset metadata;
+- installer-format and platform detection;
+- publisher/repository identity and source provenance;
+- release details, changelog and asset selection;
+- favorites/collections where available in the existing application;
+- update/version availability and integrity-verification state;
+- supported installer handoff descriptor.
+
+A normalized read-model record should include provider identity, repository/release URL, immutable release/tag/commit identity where available, asset name/format/size/digest, OS/architecture/ABI constraints, license/provenance evidence, signature/attestation state, compatibility result, freshness timestamp and explicit installability state.
+
+FSA Dashboard owns cross-provider aggregation, capability discovery, policy and operation correlation. KDE Union consumes the same read model as the shared Qt Quick client. GitHub-Store remains the owner of its release discovery and installer implementation. Do not expose private authentication tokens in the read model, and do not assume payment, entitlement, order, webhook or server-side transaction APIs that are not implemented.
+
+The initial adapter is read-only. Installer handoff is a separate target-specific capability and must invoke the existing verified installer path; it must not become arbitrary shell execution or an elevation bypass.
