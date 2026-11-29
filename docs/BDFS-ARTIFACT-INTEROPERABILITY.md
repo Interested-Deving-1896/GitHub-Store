@@ -4,7 +4,7 @@
 
 ## Current GitHub-Store behavior
 
-GitHub-Store is a Kotlin Multiplatform application for discovering GitHub Releases and selecting platform-specific release assets. The current Android installer accepts APK assets. The current desktop installer recognizes Windows EXE/MSI, macOS DMG/PKG, and Linux AppImage/DEB/RPM assets.
+GitHub-Store is a Kotlin Multiplatform application for discovering GitHub Releases and selecting platform-specific release assets. The current Android installer accepts APK assets. The current desktop installer recognizes Windows EXE/MSI, macOS DMG/PKG, and Linux AppImage/DEB/RPM assets. The Android `.apk` is an Android application package; it is not Alpine Linux's `apk` package-manager archive. Alpine APK is a separate Linux distribution package ecosystem and is not currently an installer target in this application.
 
 A BTRFS+DwarFS Framework (BDFS) `.dwarfs` image is a filesystem payload, not an application installer. It must not be added to the existing installer allowlists or passed to Android/Desktop installer services.
 
@@ -39,6 +39,24 @@ GitHub-Store must not:
 - embed privileged credentials or request broad host privileges;
 - claim Android, Windows, macOS or iOS mount support without a separately implemented and qualified platform adapter;
 - automatically migrate mutable state or roll back a host environment.
+
+## Progressive Web App (PWA) discovery boundary
+
+A PWA is a web application delivered from an HTTPS origin, not a native release-asset package. It must not be classified as Android APK, Alpine APK, DEB, RPM, AppImage, EXE, MSI, DMG or PKG merely because it has downloadable web assets.
+
+A future PWA catalog adapter may expose a verified website/app entry using the BDFS Web Platform capability contract (BDFS #89) and FSA catalog projection (FSA #1229). Candidate metadata includes:
+- canonical HTTPS origin and application identity;
+- Web App Manifest URL and validated manifest digest;
+- name, icons, start URL, scope and display mode;
+- browser/runtime and target-platform compatibility;
+- service-worker registration/scope and tested offline behavior;
+- installability evidence, freshness and browser-mediated install/open handoff;
+- permissions, deep links, file/protocol handlers and security/origin-isolation evidence;
+- source/license provenance and optional immutable offline-asset digest.
+
+Manifest presence alone is not proof of installability, and service-worker presence alone is not proof that the app works offline. Feature support must be tested per browser/runtime and OS. Do not package cookies, credentials, browser profiles or personal browsing data.
+
+GitHub-Store's current README and installer implementation describe native GitHub Release asset discovery and installers; they do not currently establish PWA discovery or installation support. This section defines a future adapter boundary only. Browser-mediated open/install must be an explicit user action and must preserve browser sandboxing, TLS validation, origin isolation and OS permission prompts. The PWA lifecycle remains BDFS-owned; GitHub-Store may discover/present the catalog entry, while FSA Dashboard aggregates evidence and KDE Union presents the shared read model.
 
 ## Separation of responsibilities
 
